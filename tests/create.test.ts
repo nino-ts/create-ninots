@@ -1,13 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import {
-    chmodSync,
-    existsSync,
-    mkdirSync,
-    mkdtempSync,
-    readFileSync,
-    rmSync,
-    writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { resolveTarballUrl } from "../bin/create-ninots.ts";
@@ -36,7 +28,7 @@ function buildFixtureTarball(workDir: string): string {
             4,
         )}\n`,
     );
-    writeFileSync(join(fixtureRoot, "nino"), "#!/usr/bin/env bun\nimport \"./bootstrap/cli.ts\";\n");
+    writeFileSync(join(fixtureRoot, "nino"), '#!/usr/bin/env bun\nimport "./bootstrap/cli.ts";\n');
     chmodSync(join(fixtureRoot, "nino"), 0o755);
     writeFileSync(join(fixtureRoot, "bootstrap", "cli.ts"), "export {};\n");
     writeFileSync(join(fixtureRoot, "app", "Auth", "createOAuthServices.ts"), "export {};\n");
@@ -55,18 +47,12 @@ function buildFixtureTarball(workDir: string): string {
 
 describe("resolveTarballUrl", () => {
     test("defaults to main branch tarball", () => {
-        expect(resolveTarballUrl()).toBe(
-            "https://codeload.github.com/nino-ts/ninots/tar.gz/refs/heads/main",
-        );
-        expect(resolveTarballUrl("main")).toBe(
-            "https://codeload.github.com/nino-ts/ninots/tar.gz/refs/heads/main",
-        );
+        expect(resolveTarballUrl()).toBe("https://codeload.github.com/nino-ts/ninots/tar.gz/refs/heads/main");
+        expect(resolveTarballUrl("main")).toBe("https://codeload.github.com/nino-ts/ninots/tar.gz/refs/heads/main");
     });
 
     test("uses raw sha path for commit SHAs", () => {
-        expect(resolveTarballUrl("abcdef1")).toBe(
-            "https://codeload.github.com/nino-ts/ninots/tar.gz/abcdef1",
-        );
+        expect(resolveTarballUrl("abcdef1")).toBe("https://codeload.github.com/nino-ts/ninots/tar.gz/abcdef1");
     });
 });
 
@@ -121,16 +107,14 @@ describe("create-ninots (live GitHub smoke)", () => {
     test("scaffolds from nino-ts/ninots main when online", async () => {
         let online = false;
         try {
-            const res = await fetch(
-                "https://codeload.github.com/nino-ts/ninots/tar.gz/refs/heads/main",
-                { method: "HEAD" },
-            );
+            const res = await fetch("https://codeload.github.com/nino-ts/ninots/tar.gz/refs/heads/main", {
+                method: "HEAD",
+            });
             online = res.ok;
         } catch {
             online = false;
         }
         if (!online) {
-            console.warn("skip live GitHub smoke — offline or unreachable");
             return;
         }
 

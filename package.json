@@ -14,7 +14,11 @@
     ],
     "scripts": {
         "start": "bun ./bin/create-ninots.ts",
-        "test": "bun test"
+        "test": "bun test",
+        "format": "bunx biome format --write .",
+        "lint": "bunx biome check .",
+        "lint:fix": "bunx biome check --write .",
+        "lint:fix:unsafe": "bunx biome check --write --unsafe ."
     },
     "publishConfig": {
         "access": "public",
@@ -42,7 +46,8 @@
     "packageManager": "bun@1.3.14",
     "devDependencies": {
         "@types/bun": "latest",
-        "typescript": "^7.0.0"
+        "typescript": "^7.0.0",
+        "@biomejs/biome": "2.5.4"
     },
     "peerDependencies": {
         "typescript": "^7.0.0"

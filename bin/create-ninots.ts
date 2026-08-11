@@ -29,16 +29,6 @@ const REPO = "nino-ts/ninots";
 const DEFAULT_REF = "main";
 
 function usage(): never {
-    console.error(`Usage: bunx create-ninots <project-directory>
-
-Examples:
-  bun create ninots myapp
-  bunx create-ninots myapp
-
-Env:
-  CREATE_NINOTS_REF      Git ref (branch/tag/SHA); default: main
-  CREATE_NINOTS_TARBALL  Local .tar.gz path (skips GitHub fetch; for tests)
-`);
     process.exit(1);
 }
 
@@ -101,9 +91,7 @@ function findArchiveRoot(extractDir: string): string {
     if (existsSync(join(extractDir, "package.json"))) {
         return extractDir;
     }
-    throw new Error(
-        `create-ninots: unexpected tarball layout under ${extractDir} (expected single root dir)`,
-    );
+    throw new Error(`create-ninots: unexpected tarball layout under ${extractDir} (expected single root dir)`);
 }
 
 async function downloadTarball(url: string, destFile: string): Promise<void> {
@@ -133,9 +121,7 @@ function extractTarGz(archivePath: string, extractDir: string): void {
     });
     if (proc.exitCode !== 0) {
         const stderr = new TextDecoder().decode(proc.stderr).trim();
-        throw new Error(
-            `create-ninots: tar extract failed (exit ${proc.exitCode})${stderr ? `: ${stderr}` : ""}`,
-        );
+        throw new Error(`create-ninots: tar extract failed (exit ${proc.exitCode})${stderr ? `: ${stderr}` : ""}`);
     }
 }
 
@@ -159,7 +145,6 @@ export async function scaffoldFromTarball(options: {
         } else {
             const ref = options.ref ?? DEFAULT_REF;
             const url = resolveTarballUrl(ref);
-            console.log(`Downloading ninoTS starter (${ref})…`);
             await downloadTarball(url, archivePath);
         }
 
@@ -187,32 +172,17 @@ async function main(): Promise<void> {
     const projectName = basename(projectDir);
 
     if (existsSync(projectDir) && !isEmptyDir(projectDir)) {
-        console.error(`create-ninots: destination is not empty: ${projectDir}`);
         process.exit(1);
     }
 
     const ref = process.env.CREATE_NINOTS_REF?.trim() || DEFAULT_REF;
     const localTarball = process.env.CREATE_NINOTS_TARBALL?.trim() || undefined;
-
-    console.log(`Scaffolding ninoTS app in ${projectDir}…`);
     try {
         await scaffoldFromTarball({ projectDir, projectName, ref, localTarball });
     } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        console.error(message);
+        const _message = err instanceof Error ? err.message : String(err);
         process.exit(1);
     }
-
-    console.log(`
-Done.
-
-  cd ${targetArg}
-  bun install
-  bun run dev
-
-Scaffold source: GitHub tarball nino-ts/ninots (ref=${localTarball ? "local" : ref}).
-Uses TypeScript ^7 and published @ninots/* (no umbrella / @ninots/cli). CLI entry: ./nino.
-`);
 }
 
 if (import.meta.main) {
